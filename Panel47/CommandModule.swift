@@ -6,6 +6,9 @@ struct CommandAction: Identifiable {
     let id = UUID()
     let title: String
     let command: String
+    /// Whether the output is a package listing, drawn as a list rather than
+    /// as terminal text.
+    var showsListing = false
 }
 
 /// A group of quick actions for a CLI tool the user actually has installed.
@@ -35,7 +38,7 @@ enum ToolDetector {
             CommandAction(title: "Upgrade", command: "brew upgrade"),
             CommandAction(title: "Doctor", command: "brew doctor"),
             CommandAction(title: "Cleanup", command: "brew cleanup"),
-            CommandAction(title: "List", command: "brew list"),
+            CommandAction(title: "List", command: "brew list -1", showsListing: true),
         ], tracksOutdatedPackages: true)
     }
 
