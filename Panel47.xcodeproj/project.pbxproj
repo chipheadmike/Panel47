@@ -21,6 +21,7 @@
 		1CFEE4632A663022004B0190 /* LCARSOutdatedSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 879747F87A2BB3DDC7FB101C /* LCARSOutdatedSection.swift */; };
 		1F5CBCB68F30ABA59549A683 /* LCARSCommandRunView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3BC23C7F851C430951BEE2C /* LCARSCommandRunView.swift */; };
 		22B422FF28B3CC79786D1503 /* BrewOutdatedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF7A4E814232F39726D41E6E /* BrewOutdatedTests.swift */; };
+		22DDD434DE29C53AF1EB0E39 /* BrewListingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8967A1C667DF624CE6007E19 /* BrewListingTests.swift */; };
 		27A18229475F54A174EFC650 /* ShellCommandRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97DB992E5C088A4B1963191A /* ShellCommandRunner.swift */; };
 		2AF6237B5BDEC3A3CCD6108A /* CommandModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD27280187733034153C67B9 /* CommandModule.swift */; };
 		309822175CB76414A6109192 /* LCARSNavigatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 628A52F9B26BE3E1B9C93A81 /* LCARSNavigatorView.swift */; };
@@ -64,6 +65,7 @@
 		C20B74A29FB9BB9A9BC7DD52 /* Panel47UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE68B966FD9A46CE3E382341 /* Panel47UITests.swift */; };
 		C30CCB33D518EF273B247844 /* SecurityMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4324039BA6774CB1F29AC7EC /* SecurityMetricsTests.swift */; };
 		C3B38E937589CF99D1891333 /* CommsMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91E836E0301F35720BA71BF /* CommsMetricsTests.swift */; };
+		C4F7ECA2731D9BBB54A98240 /* BrewListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE24432A5EACAA094F2E0920 /* BrewListing.swift */; };
 		C53CD0D939E8C43B5EC74075 /* CalculatorEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43297C48087043501558CA1F /* CalculatorEngineTests.swift */; };
 		C59A561ADE7BF4FCCE64951E /* LCARSColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBB876DBCD4F46AC5538B2BF /* LCARSColor.swift */; };
 		CB33F98956F6E795F2DE7BB2 /* FileBrowserMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F4F39CFF3F286A6051DF5D /* FileBrowserMetrics.swift */; };
@@ -122,6 +124,7 @@
 		68BD27F5E832A170F9BE0CA8 /* GitSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitSampler.swift; sourceTree = "<group>"; };
 		70C1B6F33FBED3613F6E5D90 /* LCARSChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LCARSChrome.swift; sourceTree = "<group>"; };
 		879747F87A2BB3DDC7FB101C /* LCARSOutdatedSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LCARSOutdatedSection.swift; sourceTree = "<group>"; };
+		8967A1C667DF624CE6007E19 /* BrewListingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewListingTests.swift; sourceTree = "<group>"; };
 		89980613A78EF284BEF34C32 /* LCARSFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LCARSFont.swift; sourceTree = "<group>"; };
 		8B0A4967AA40294DB773E23E /* LCARSButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LCARSButton.swift; sourceTree = "<group>"; };
 		8D64C70023E9E6A483660ED6 /* FileBrowserMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserMetricsTests.swift; sourceTree = "<group>"; };
@@ -143,6 +146,7 @@
 		B0F5FE06E94B71DCA79ADB4B /* Stardate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stardate.swift; sourceTree = "<group>"; };
 		B3835EC5C98F04A1AC481F66 /* CargoMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CargoMetricsTests.swift; sourceTree = "<group>"; };
 		BD27280187733034153C67B9 /* CommandModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandModule.swift; sourceTree = "<group>"; };
+		BE24432A5EACAA094F2E0920 /* BrewListing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewListing.swift; sourceTree = "<group>"; };
 		BE94A29C12FE117A8A63DA04 /* Panel47App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panel47App.swift; sourceTree = "<group>"; };
 		BF7DAEB56F89259B528C5D29 /* StardateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StardateTests.swift; sourceTree = "<group>"; };
 		C25482A6C6139E243606CA6E /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fonts; path = Panel47/Fonts; sourceTree = SOURCE_ROOT; };
@@ -234,6 +238,7 @@
 			children = (
 				00BFB3BA3AC2243DEC0A43A4 /* AppSettings.swift */,
 				DE9A30160B328D0B86A058A5 /* Assets.xcassets */,
+				BE24432A5EACAA094F2E0920 /* BrewListing.swift */,
 				3F81671CB654360CDE88F96F /* BrewOutdated.swift */,
 				9DEF5C531D81BD7CDDE606F8 /* CalculatorEngine.swift */,
 				988BF638B8E5A054DD5F6861 /* CargoMetrics.swift */,
@@ -278,6 +283,7 @@
 			isa = PBXGroup;
 			children = (
 				E0D185C559DAA6F40E8801D6 /* AppSettingsTests.swift */,
+				8967A1C667DF624CE6007E19 /* BrewListingTests.swift */,
 				CF7A4E814232F39726D41E6E /* BrewOutdatedTests.swift */,
 				43297C48087043501558CA1F /* CalculatorEngineTests.swift */,
 				B3835EC5C98F04A1AC481F66 /* CargoMetricsTests.swift */,
@@ -363,7 +369,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					7970C5654398A415A6322074 = {
 						DevelopmentTeam = 5TE942STS9;
@@ -422,6 +428,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				390D1CCD6E54B944EAE52DDB /* AppSettingsTests.swift in Sources */,
+				22DDD434DE29C53AF1EB0E39 /* BrewListingTests.swift in Sources */,
 				22B422FF28B3CC79786D1503 /* BrewOutdatedTests.swift in Sources */,
 				C53CD0D939E8C43B5EC74075 /* CalculatorEngineTests.swift in Sources */,
 				65FB7CB35C39DBCE5446E6FC /* CargoMetricsTests.swift in Sources */,
@@ -445,6 +452,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				55681F16F98A790D33DD0A61 /* AppSettings.swift in Sources */,
+				C4F7ECA2731D9BBB54A98240 /* BrewListing.swift in Sources */,
 				C0C77F767DFB26A163BD7BBF /* BrewOutdated.swift in Sources */,
 				61CBB3ABA6A21E47631B8917 /* CalculatorEngine.swift in Sources */,
 				3CA268B0B428BBE1B6973F07 /* CargoMetrics.swift in Sources */,
