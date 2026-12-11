@@ -32,7 +32,11 @@ struct LCARSCommandRunView: View {
                 .tracking(0.5)
                 .foregroundStyle(.gray)
 
-            outputLog
+            if let listing {
+                listingView(listing)
+            } else {
+                outputLog
+            }
 
             if let prompt = runner.passwordPrompt {
                 passwordPromptRow(prompt)
@@ -78,6 +82,66 @@ struct LCARSCommandRunView: View {
     private func submitPassword() {
         runner.submitPassword(passwordEntry)
         passwordEntry = ""
+    }
+
+    /// Nil falls back to the raw log: for ordinary actions, a failed run, or
+    /// before any package names have arrived.
+    private var listing: BrewListing? {
+        guard action.showsListing, (runner.exitCode ?? 0) == 0, runner.passwordPrompt == nil else { return nil }
+        let listing = BrewListing(lines: runner.outputLines)
+        return listing.isEmpty ? nil : listing
+    }
+
+    private func listingView(_ listing: BrewListing) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 2, pinnedViews: .sectionHeaders) {
+                ForEach(listing.notes, id: \.self) { note in
+                    Text(note)
+                        .font(.system(size: 14, design: .monospaced))
+                        .foregroundStyle(LCARSColor.paleCanary)
+                        .padding(.horizontal, 12)
+                }
+
+                ForEach(listing.sections) { section in
+                    Section {
+                        ForEach(section.items, id: \.self) { item in
+                            listingRow(item)
+                        }
+                    } header: {
+                        listingHeader(section)
+                    }
+                }
+            }
+            .padding(.bottom, 12)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.white.opacity(0.04))
+    }
+
+    private func listingHeader(_ section: BrewListing.Section) -> some View {
+        badge("\(section.title.uppercased()) \u{00B7} \(section.items.count)", color: LCARSColor.periwinkle)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Opaque, so rows don't show through while the heading is pinned.
+            .background(Color.white.opacity(0.04))
+            .background(LCARSColor.background)
+    }
+
+    private func listingRow(_ name: String) -> some View {
+        HStack(spacing: 12) {
+            Capsule()
+                .fill(LCARSColor.orange)
+                .frame(width: 18, height: 8)
+            Text(name)
+                .font(LCARSFont.antonio(18, weight: 400))
+                .tracking(0.5)
+                .foregroundStyle(LCARSColor.textOnBlack)
+                .textSelection(.enabled)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var outputLog: some View {
