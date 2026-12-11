@@ -78,6 +78,26 @@ struct LivePTYCommandRunnerTests {
         #expect(runner.outputLines == ["second"])
     }
 
+    @Test func aSignalledCommandCountsAsFailed() async throws {
+        let runner = PTYCommandRunner()
+        runner.run("kill -KILL $$")
+        try await waitUntilFinished(runner)
+        #expect(runner.endedAbnormally)
+        #expect(runner.exitCode == nil)
+    }
+
+    @Test func startingARunWhileAnotherIsStillRunningReplacesIt() async throws {
+        let runner = PTYCommandRunner()
+        runner.run("sleep 30")
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        runner.run("echo second")
+        try await waitUntilFinished(runner)
+        #expect(!runner.isRunning)
+        #expect(runner.exitCode == 0)
+        #expect(runner.outputLines == ["second"])
+    }
+
     /// Stands in for a real `sudo` prompt without touching `sudo` or system
     /// privileges: `read -s` reads one line with echo disabled, exactly the
     /// termios behavior a real password prompt relies on, after printing

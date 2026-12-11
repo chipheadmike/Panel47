@@ -87,7 +87,7 @@ struct LCARSCommandRunView: View {
     /// Nil falls back to the raw log: for ordinary actions, a failed run, or
     /// before any package names have arrived.
     private var listing: BrewListing? {
-        guard action.showsListing, (runner.exitCode ?? 0) == 0, runner.passwordPrompt == nil else { return nil }
+        guard action.showsListing, !runner.endedAbnormally, (runner.exitCode ?? 0) == 0, runner.passwordPrompt == nil else { return nil }
         let listing = BrewListing(lines: runner.outputLines)
         return listing.isEmpty ? nil : listing
     }
@@ -171,6 +171,8 @@ struct LCARSCommandRunView: View {
     private var statusBadge: some View {
         if runner.isRunning {
             badge("RUNNING", color: LCARSColor.paleCanary)
+        } else if runner.endedAbnormally {
+            badge("FAILED", color: LCARSColor.alertRed)
         } else if let code = runner.exitCode {
             badge(code == 0 ? "COMPLETE" : "FAILED \u{00B7} \(code)", color: code == 0 ? LCARSColor.iceBlue : LCARSColor.alertRed)
         }

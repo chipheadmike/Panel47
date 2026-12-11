@@ -20,21 +20,6 @@ enum SudoPromptDetector {
     }
 }
 
-/// Decodes the raw status word `waitpid` fills in — SwiftTerm's
-/// `LocalProcess` hands this straight to its delegate without decoding it,
-/// which reads as a wildly wrong exit code otherwise (`exit 3` reports 768,
-/// not 3: the real code sits in bits 8–15 of the raw status).
-enum WaitStatus {
-    /// The C `WEXITSTATUS` macro, reimplemented since it isn't callable
-    /// from Swift here. Only meaningful for a normal exit; a process killed
-    /// by a signal encodes the signal number in the low bits instead, which
-    /// this doesn't attempt to distinguish — not a case any of this app's
-    /// commands need to report specially.
-    static func exitCode(fromRawStatus status: Int32) -> Int32 {
-        (status >> 8) & 0xFF
-    }
-}
-
 /// Runs a shell command with a real pseudo-terminal attached — using
 /// SwiftTerm's `LocalProcess`, the same PTY machinery the visible terminal
 /// sessions use, but headless (no view, nothing shown on screen). A plain
@@ -53,15 +38,19 @@ enum WaitStatus {
 /// `\n` into `\r\n` regardless of `TERM`, though (that's the kernel, not
 /// the child), so output is normalized the same way `ShellCommandRunner`
 /// normalizes a real terminal's line endings before splitting into lines.
-final class PTYCommandRunner: NSObject, ObservableObject, LocalProcessDelegate {
+final class PTYCommandRunner: ObservableObject {
     @Published private(set) var outputLines: [String] = []
     @Published private(set) var isRunning = false
+    /// Nil while running, and also for a run that ended without an exit
+    /// code; `endedAbnormally` tells those apart.
     @Published private(set) var exitCode: Int32?
+    /// The command was killed by a signal, or never launched.
+    @Published private(set) var endedAbnormally = false
     /// Non-nil while waiting for the user to answer a detected password
     /// prompt; the prompt text itself, shown verbatim.
     @Published private(set) var passwordPrompt: String?
 
-    private lazy var process = LocalProcess(delegate: self, dispatchQueue: .main)
+    private var current: Run?
     private var pendingLine = ""
 
     func run(_ command: String) {
@@ -69,6 +58,7 @@ final class PTYCommandRunner: NSObject, ObservableObject, LocalProcessDelegate {
         outputLines = []
         pendingLine = ""
         exitCode = nil
+        endedAbnormally = false
         passwordPrompt = nil
         isRunning = true
 
@@ -77,7 +67,9 @@ final class PTYCommandRunner: NSObject, ObservableObject, LocalProcessDelegate {
         environment.append("NO_COLOR=1")
         environment.append("HOMEBREW_NO_COLOR=1")
 
-        process.startProcess(executable: "/bin/zsh", args: ["-l", "-c", command], environment: environment, execName: "-zsh")
+        let run = Run(owner: self)
+        current = run
+        run.process.startProcess(executable: "/bin/zsh", args: ["-l", "-c", command], environment: environment, execName: "-zsh")
     }
 
     /// Sends the password, followed by a newline to submit it — exactly
@@ -90,23 +82,20 @@ final class PTYCommandRunner: NSObject, ObservableObject, LocalProcessDelegate {
         passwordPrompt = nil
         var bytes = Array(password.utf8)
         bytes.append(0x0A)
-        process.send(data: bytes[...])
+        current?.process.send(data: bytes[...])
     }
 
-    /// `LocalProcess.terminate()` kills the child but — unlike a normal
-    /// exit — never calls back into `processTerminated`, so this runner's
-    /// own published state has to be settled here rather than waiting for
-    /// a delegate callback that isn't coming.
+    /// Dropping `current` disconnects the stopped run, so nothing it still
+    /// has to report can reach this runner, and its state is settled here.
     func stop() {
         guard isRunning else { return }
-        process.terminate()
+        current?.process.terminate()
+        current = nil
         isRunning = false
         passwordPrompt = nil
     }
 
-    // MARK: - LocalProcessDelegate
-
-    func dataReceived(slice: ArraySlice<UInt8>) {
+    private func received(_ slice: ArraySlice<UInt8>) {
         pendingLine += String(decoding: slice, as: UTF8.self)
         appendCompleteLines()
 
@@ -115,15 +104,40 @@ final class PTYCommandRunner: NSObject, ObservableObject, LocalProcessDelegate {
         }
     }
 
-    func processTerminated(_ source: LocalProcess, exitCode: Int32?) {
+    private func finished(exitCode: Int32?) {
         appendCompleteLines(flushRemainder: true)
         isRunning = false
-        self.exitCode = exitCode.map(WaitStatus.exitCode(fromRawStatus:))
+        self.exitCode = exitCode
+        endedAbnormally = exitCode == nil
         passwordPrompt = nil
     }
 
-    func getWindowSize() -> winsize {
-        winsize(ws_row: 48, ws_col: 200, ws_xpixel: 0, ws_ypixel: 0)
+    /// One launch and its `LocalProcess`. Each run needs its own, because a
+    /// `LocalProcess` ignores a new launch until its previous child is gone.
+    private final class Run: LocalProcessDelegate {
+        weak var owner: PTYCommandRunner?
+        private(set) lazy var process = LocalProcess(delegate: self, dispatchQueue: .main)
+
+        init(owner: PTYCommandRunner) {
+            self.owner = owner
+        }
+
+        func dataReceived(slice: ArraySlice<UInt8>) {
+            owner?.received(slice)
+        }
+
+        func processTerminated(_ source: LocalProcess, exitCode: Int32?) {
+            owner?.finished(exitCode: exitCode)
+        }
+
+        func processFailedToStart(_ source: LocalProcess, error: LocalProcessError) {
+            owner?.received(Array("Process launch failed: \(error)\n".utf8)[...])
+            owner?.finished(exitCode: nil)
+        }
+
+        func getWindowSize() -> winsize {
+            winsize(ws_row: 48, ws_col: 200, ws_xpixel: 0, ws_ypixel: 0)
+        }
     }
 
     /// A real pty turns an outgoing `\n` into `\r\n` (and a bare `\r` is
